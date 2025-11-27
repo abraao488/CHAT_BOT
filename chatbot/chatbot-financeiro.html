@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinBot - Seu Assistente Financeiro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary: #10b981;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --gray: #64748b;
+            --bot-msg: #f1f5f9;
+            --user-msg: #dbeafe;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            height: 85vh;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .logo-icon {
+            font-size: 28px;
+            color: #fbbf24;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .status {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="white"/><path d="M0 50 L100 50 M50 0 L50 100" stroke="%23f1f5f9" stroke-width="1"/></svg>');
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            line-height: 1.4;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+            box-shadow: var(--shadow);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bot-message {
+            background: var(--bot-msg);
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+
+        .user-message {
+            background: var(--user-msg);
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.8rem;
+        }
+
+        .sender {
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .time {
+            color: var(--gray);
+        }
+
+        .input-area {
+            display: flex;
+            padding: 15px 20px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            gap: 12px;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 25px;
+            outline: none;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        #user-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        #send-button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        #send-button:hover {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 0 20px 15px;
+            background: white;
+        }
+
+        .suggestion {
+            background: var(--light);
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .suggestion:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .typing-indicator {
+            display: none;
+            background: var(--bot-msg);
+            padding: 12px 16px;
+            border-radius: 18px;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--gray);
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-5px); }
+        }
+
+        .financial-tip {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 10px;
+            border-left: 4px solid var(--secondary);
+            box-shadow: var(--shadow);
+        }
+
+        .financial-tip h4 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+
+        .financial-tip p {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                height: 90vh;
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .suggestions {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-robot logo-icon"></i>
+                <h1>FinBot - Assistente Financeiro</h1>
+            </div>
+            <p class="subtitle">Seu consultor pessoal para educação financeira</p>
+            <div class="status">
+                <div class="status-dot"></div>
+                <span>Online</span>
+            </div>
+        </header>
+        
+        <div class="chat-container" id="chat-container">
+            <div class="message bot-message">
+                <div class="message-header">
+                    <span class="sender"><i class="fas fa-robot"></i> FinBot</span>
+                    <span class="time" id="current-time"></span>
+                </div>
+                Olá! Sou o FinBot, seu assistente financeiro pessoal. Posso ajudá-lo com orçamento, economia, investimentos e muito mais. Como posso ajudá-lo hoje?
+                
+                <div class="financial-tip">
+                    <h4><i class="fas fa-lightbulb"></i> Dica Rápida</h4>
+                    <p>Comece estabelecendo um orçamento mensal para controlar melhor seus gastos!</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="suggestions">
+            <div class="suggestion" data-question="Como criar um orçamento?">
+                <i class="fas fa-table"></i> Criar Orçamento
+            </div>
+            <div class="suggestion" data-question="Dicas para economizar dinheiro">
+                <i class="fas fa-piggy-bank"></i> Economizar
+            </div>
+            <div class="suggestion" data-question="O que é um fundo de emergência?">
+                <i class="fas fa-shield-alt"></i> Fundo de Emergência
+            </div>
+            <div class="suggestion" data-question="Como investir para iniciantes?">
+                <i class="fas fa-chart-line"></i> Investir
+            </div>
+        </div>
+        
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="Digite sua pergunta sobre finanças...">
+            <button id="send-button">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+        
+        <div class="typing-indicator" id="typing-indicator">
+            <div class="typing-dots">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Base de conhecimento do chatbot
+        const knowledgeBase = {
+            "orçamento": {
+                title: "Como criar um orçamento pessoal",
+                content: "Para criar um orçamento eficaz: 1) Liste todas as suas fontes de renda, 2) Identifique e categorize suas despesas (fixas e variáveis), 3) Estabeleça metas financeiras realistas, 4) Acompanhe seus gastos regularmente, 5) Ajuste seu orçamento conforme necessário. A regra 50/30/20 é um bom ponto de partida: 50% para necessidades, 30% para desejos e 20% para poupança e investimentos.",
+                tips: [
+                    "Use aplicativos de controle financeiro para facilitar",
+                    "Revise seu orçamento mensalmente",
+                    "Inclua uma categoria para gastos ocasionais"
+                ]
+            },
+            
+            "economizar": {
+                title: "Dicas para economizar dinheiro",
+                content: "1) Estabeleça metas de economia claras, 2) Automatize suas economias (transferência automática), 3) Reduza gastos com supérfluos (assinaturas não utilizadas, delivery), 4) Compare preços antes de comprar, 5) Aproveite promoções com moderação, 6) Cozinhe em casa mais vezes, 7) Use listas de compras para evitar impulsos, 8) Avalie suas despesas mensalmente e corte o que não for essencial.",
+                tips: [
+                    "Desafie-se a não fazer compras não essenciais por 30 dias",
+                    "Negocie contas como TV a cabo e internet",
+                    "Compre em atacado itens que usa frequentemente"
+                ]
+            },
+            
+            "fundo de emergência": {
+                title: "Fundo de Emergência",
+                content: "Um fundo de emergência é uma reserva financeira para cobrir despesas inesperadas como problemas de saúde, reparos no carro ou perda de emprego. O ideal é ter de 3 a 6 meses de despesas essenciais guardadas em uma aplicação de fácil acesso e baixo risco, como poupança ou CDB de liquidez diária. Comece com um valor pequeno e aumente gradualmente.",
+                tips: [
+                    "Calcule suas despesas mensais essenciais para definir sua meta",
+                    "Separe o fundo de emergência de outras economias",
+                    "Só use para emergências reais, não para desejos"
+                ]
+            },
+            
+            "investir": {
+                title: "Como investir para iniciantes",
+                content: "Para começar a investir: 1) Estabeleça seus objetivos (curto, médio e longo prazo), 2) Defina seu perfil de risco (conservador, moderado ou arrojado), 3) Eduque-se sobre os diferentes tipos de investimento, 4) Comece com aplicações conservadoras (Tesouro Direto, CDB, LCIs/LCAs), 5) Diversifique seus investimentos, 6) Mantenha a disciplina e invista regularmente, 7) Acompanhe seus investimentos, mas evite decisões impulsivas.",
+                tips: [
+                    "Comece com valores pequenos para se familiarizar",
+                    "Considere fundos de investimento como opção inicial",
+                    "Não coloque todos os ovos na mesma cesta - diversifique"
+                ]
+            },
+            
+            "dívidas": {
+                title: "Como sair das dívidas",
+                content: "Para eliminar dívidas: 1) Liste todas as suas dívidas com valores, taxas de juros e prazos, 2) Priorize o pagamento das dívidas com maiores juros (cartão de crédito, cheque especial), 3) Negocie com credores para obter condições melhores, 4) Considere a possibilidade de consolidar dívidas, 5) Evite contrair novas dívidas, 6) Ajuste seu orçamento para destinar mais recursos ao pagamento, 7) Comemore cada dívida quitada para manter a motivação.",
+                tips: [
+                    "Use o método bola de neve: quite as menores dívidas primeiro para motivação",
+                    "Evite empréstimos para pagar dívidas sem um plano claro",
+                    "Considere assistência de um consultor financeiro se necessário"
+                ]
+            },
+            
+            "cartão de crédito": {
+                title: "Usando o cartão de crédito com sabedoria",
+                content: "Para usar o cartão de crédito de forma inteligente: 1) Pague a fatura integral sempre, evitando juros, 2) Não utilize mais que 30% do seu limite disponível, 3) Use apenas para compras planejadas e necessárias, 4) Aproveite benefícios como programas de pontos, milhas e cashback, 5) Monitore seus gastos regularmente pelo aplicativo, 6) Tenha apenas os cartões que realmente precisa, 7) Negocie anuidades ou busque cartões sem anuidade.",
+                tips: [
+                    "Configure alertas de gastos no aplicativo do cartão",
+                    "Use o cartão de crédito como ferramenta de controle, não de empréstimo",
+                    "Aproveite parcelamentos sem juros para compras maiores"
+                ]
+            },
+            
+            "aposentadoria": {
+                title: "Planejamento para aposentadoria",
+                content: "Para se preparar para a aposentadoria: 1) Comece o quanto antes - o tempo é seu maior aliado, 2) Considere a Previdência Privada (PGBL/VGBL) para benefícios fiscais, 3) Invista regularmente, mesmo que valores pequenos inicialmente, 4) Aumente os aportes conforme sua renda cresce, 5) Diversifique entre renda fixa e variável de acordo com sua idade e perfil, 6) Estabeleça metas claras para sua aposentadoria, 7) Revise seu planejamento periodicamente.",
+                tips: [
+                    "Use calculadoras de aposentadoria para estimar suas necessidades",
+                    "Considere investimentos de longo prazo como ações e FIIs",
+                    "Não dependa apenas da previdência social"
+                ]
+            }
+        };
+
+        // Elementos da interface
+        const chatContainer = document.getElementById('chat-container');
+        const userInput = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-button');
+        const suggestions = document.querySelectorAll('.suggestion');
+        const currentTimeElement = document.getElementById('current-time');
+        const typingIndicator = document.getElementById('typing-indicator');
+
+        // Atualizar horário atual
+        function updateTime() {
+            const now = new Date();
+            currentTimeElement.textContent = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        updateTime();
+        setInterval(updateTime, 60000);
+
+        // Adicionar mensagem ao chat
+        function addMessage(message, isUser = false, title = null, tips = null) {
+            const messageElement = document.createElement('div');
+            messageElement.classList.add('message');
+            messageElement.classList.add(isUser ? 'user-message' : 'bot-message');
+
+            const messageHeader = document.createElement('div');
+            messageHeader.classList.add('message-header');
+
+            const sender = document.createElement('span');
+            sender.classList.add('sender');
+            sender.innerHTML = isUser ? '<i class="fas fa-user"></i> Você' : '<i class="fas fa-robot"></i> FinBot';
+
+            const time = document.createElement('span');
+            time.classList.add('time');
+            time.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+            messageHeader.appendChild(sender);
+            messageHeader.appendChild(time);
+            messageElement.appendChild(messageHeader);
+
+            if (title && !isUser) {
+                const titleElement = document.createElement('strong');
+                titleElement.textContent = title;
+                titleElement.style.display = 'block';
+                titleElement.style.marginBottom = '8px';
+                titleElement.style.color = 'var(--primary-dark)';
+                messageElement.appendChild(titleElement);
+            }
+
+            const content = document.createElement('div');
+            content.textContent = message;
+            messageElement.appendChild(content);
+
+            // Adicionar dicas se disponíveis
+            if (tips && tips.length > 0 && !isUser) {
+                const tipsContainer = document.createElement('div');
+                tipsContainer.classList.add('financial-tip');
+
+                const tipsTitle = document.createElement('h4');
+                tipsTitle.innerHTML = '<i class="fas fa-lightbulb"></i> Dicas Práticas';
+                tipsContainer.appendChild(tipsTitle);
+
+                tips.forEach(tip => {
+                    const tipItem = document.createElement('p');
+                    tipItem.textContent = tip;
+                    tipsContainer.appendChild(tipItem);
+                });
+
+                messageElement.appendChild(tipsContainer);
+            }
+
+            chatContainer.appendChild(messageElement);
+
+            // Scroll para a última mensagem
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // Mostrar indicador de digitação
+        function showTypingIndicator() {
+            typingIndicator.style.display = 'block';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // Esconder indicador de digitação
+        function hideTypingIndicator() {
+            typingIndicator.style.display = 'none';
+        }
+
+        // Processar a pergunta do usuário
+        function processQuestion(question) {
+            const lowerQuestion = question.toLowerCase();
+            let response = {
+                title: "Assunto não específico",
+                content: "Desculpe, não tenho informações específicas sobre isso. Posso ajudá-lo com orçamento, economia, fundo de emergência, investimentos, dívidas, cartão de crédito ou planejamento para aposentadoria.",
+                tips: null
+            };
+
+            // Buscar por palavras-chave na pergunta
+            for (const [key, value] of Object.entries(knowledgeBase)) {
+                if (lowerQuestion.includes(key)) {
+                    response = value;
+                    break;
+                }
+            }
+
+            // Respostas específicas para certas perguntas
+            if (lowerQuestion.includes("olá") || lowerQuestion.includes("oi") || lowerQuestion.includes("ola")) {
+                response = {
+                    title: "Boas-vindas",
+                    content: "Olá! Como posso ajudá-lo com suas finanças hoje? Pode me perguntar sobre orçamento, economia, investimentos ou qualquer outro tema financeiro.",
+                    tips: [
+                        "Use os botões de sugestão para fazer perguntas rapidamente",
+                        "Você pode perguntar sobre qualquer assunto financeiro"
+                    ]
+                };
+            } else if (lowerQuestion.includes("obrigado") || lowerQuestion.includes("obrigada")) {
+                response = {
+                    title: "Agradecimento",
+                    content: "De nada! Fico feliz em ajudar. Se tiver mais perguntas sobre finanças, é só me chamar!",
+                    tips: [
+                        "Lembre-se de revisar suas finanças regularmente",
+                        "Estabeleça metas financeiras claras"
+                    ]
+                };
+            }
+
+            return response;
+        }
+
+        // Enviar mensagem
+        function sendMessage() {
+            const question = userInput.value.trim();
+
+            if (question === "") return;
+
+            // Adicionar mensagem do usuário
+            addMessage(question, true);
+            userInput.value = "";
+
+            // Mostrar indicador de digitação
+            showTypingIndicator();
+
+            // Simular processamento
+            setTimeout(() => {
+                hideTypingIndicator();
+                const response = processQuestion(question);
+                addMessage(response.content, false, response.title, response.tips);
+            }, 1500);
+        }
+
+        // Event listeners
+        sendButton.addEventListener('click', sendMessage);
+
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        suggestions.forEach(suggestion => {
+            suggestion.addEventListener('click', () => {
+                userInput.value = suggestion.getAttribute('data-question');
+                sendMessage();
+            });
+        });
+
+        // Mensagem inicial após alguns segundos
+        setTimeout(() => {
+            addMessage("Você pode fazer perguntas sobre finanças pessoais, como criar um orçamento, economizar dinheiro, investimentos, planejamento para aposentadoria e muito mais! Use os botões de sugestão para começar rapidamente.", false, "Como usar o FinBot");
+        }, 3000);
+    </script>
+</body>
+</html>
